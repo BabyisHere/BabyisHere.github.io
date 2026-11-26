@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <!-- bump ?v= on site.css and main.js with each release so browsers fetch the new files -->
-<link rel="stylesheet" href="assets/site.css?v=25">
+<link rel="stylesheet" href="assets/site.css?v=26">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,7 +32,7 @@
     <div class="topbar">
       <a class="mark" href="#top">M·B·J</a>
       <nav class="topnav" aria-label="Sections">
-        <a href="#story">Origin</a><a href="#council">High scores</a><a href="#work">The work</a><a href="#ventures">Ventures</a><a href="#passport">Passport</a><a href="#beyond">Off the clock</a><a href="#contact">Contact</a>
+        <a href="#story">Origin</a><a href="#council">High scores</a><a href="#work">The work</a><a href="#ventures">Ventures</a><a href="#passport">Passport</a><a href="#beyond">Off the clock</a><a href="#shelf">The shelf</a><a href="#contact">Contact</a>
       </nav>
     </div>
     <div class="name-row"><div class="name-col"><ul class="hud" aria-label="Quick facts"><li class="hud-live"><i aria-hidden="true"></i>Dubai · <span data-uae-time>12:00</span> UAE</li><li>Player one: MBJ</li><li>23 countries</li><li>3 elections, 3 wins</li></ul><h1 class="name" data-name>Manasseh Baby John</h1></div></div>
@@ -399,12 +399,40 @@
   </div>
 </section>
 
+<section class="shelf" id="shelf" data-island="The shelf" data-shelf aria-labelledby="shelf-h">
+  <div class="wrap">
+    <div class="shelf-head">
+      <div>
+        <p class="lbl lbl-light"><b>08</b>The shelf</p>
+        <h2 id="shelf-h"><b data-count>48</b> bottles. One nose. Mine.</h2>
+      </div>
+      <p class="shelf-sub">Tap any bottle to take it down. Toss it around, give it a spray, put it back. Can't choose? Neither can I.</p>
+    </div>
+    <div class="shelf-grid">
+      <div class="stage">
+        <div class="stage-pod"><div class="stage-btl" data-stage-btl aria-hidden="true"></div></div>
+        <div class="stage-txt" aria-live="polite">
+          <p class="st-house" data-s-house></p>
+          <p class="st-name" data-s-name></p>
+          <p class="st-meta"><span data-s-ml hidden></span><span data-s-no></span></p>
+          <div class="st-acts"><button class="btn-s btn-pick" type="button" data-pick>Pick one for me</button><button class="btn-s btn-spray" type="button" data-spray>Spray</button></div>
+        </div>
+      </div>
+      <div>
+        <div class="chips" role="toolbar" aria-label="Filter by house" data-chips></div>
+        <div class="wall" data-wall></div>
+        <p class="shelf-credit">Bottle photos: Fragrantica and retail listings.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="contact" id="contact" data-island="Contact">
   <div class="globe" data-globe aria-hidden="true"></div>
   <div class="wrap">
     <div class="admit">
       <div class="admit-main">
-        <p class="lbl lbl-ink"><b>08</b>Contact</p>
+        <p class="lbl lbl-ink"><b>09</b>Contact</p>
         <h2 data-split>Your move.</h2>
         <p class="lede">Business enquiries, partnerships and collaborations. Perfume recommendations and Ronaldo debates also accepted.</p>
         <!-- email goes here once supplied -->
@@ -431,7 +459,7 @@
   <div class="island-panel" id="island-panel" hidden>
     <ul>
       <li><a href="#story">Origin story</a></li><li><a href="#council">High scores</a></li><li><a href="#twist">Plot twist</a></li><li><a href="#work">The work</a></li>
-      <li><a href="#ventures">Ventures</a></li><li><a href="#passport">Passport</a></li><li><a href="#beyond">Off the clock</a></li><li><a href="#contact">Contact</a></li>
+      <li><a href="#ventures">Ventures</a></li><li><a href="#passport">Passport</a></li><li><a href="#beyond">Off the clock</a></li><li><a href="#shelf">The shelf</a></li><li><a href="#contact">Contact</a></li>
     </ul>
     <p class="mono"><span>UAE <b data-uae-time>12:00</b></span><span>Level 27 in <b data-cd-short>356d</b></span></p>
   </div>
@@ -445,6 +473,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/DrawSVGPlugin.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/MotionPathPlugin.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/Draggable.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/Physics2DPlugin.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/InertiaPlugin.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/CustomEase.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/CustomWiggle.min.js" defer></script>
@@ -452,5 +481,6 @@
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js" defer></script>
 <script src="assets/stickers.js?v=2" defer></script>
 <script src="assets/main.js?v=20" defer></script>
+<script src="assets/shelf.js?v=1" defer></script>
 </body>
 </html>
