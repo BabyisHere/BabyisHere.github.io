@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <!-- bump ?v= on site.css and main.js with each release so browsers fetch the new files -->
-<link rel="stylesheet" href="assets/site.css?v=39">
+<link rel="stylesheet" href="assets/site.css?v=40">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -76,10 +76,33 @@
         </svg>
         <div>
           <p>Born 27 October 2000, UAE time.</p>
+          <button class="notes-btn" type="button" data-notes-open aria-expanded="false" aria-controls="notes">Read the release notes</button>
           <p class="mile" data-mile>Day 10,000 lands on 14 Mar 2028.</p>
         </div>
       </div>
       <p class="sr-only" data-age-sr>I'm 26. My next birthday is 27 October 2027.</p>
+    </div>
+    <div class="notes" id="notes" data-notes hidden>
+      <div class="notes-paper">
+        <p class="notes-h mono">Release notes · MBJ v1.0</p>
+        <p class="notes-ship">Shipped Friday, 27 October 2000, in the UAE.</p>
+        <ul class="notes-list">
+          <li><b>Day 301 of 2000.</b> 65 days left in the year. No rush.</li>
+          <li><b>New moon that day</b>, around 11:58 UAE time. A clean start, literally.</li>
+          <li><b>PlayStation 2 launched in North America the day before.</b> Big week for releases.</li>
+          <li><b>Six days later the first crew moved into the International Space Station.</b> I was busy.</li>
+          <li><b>Year of the Dragon. Scorpio.</b> Explains a lot.</li>
+          <li><b>On Mars I'm <span data-mars>13.9</span>. On Jupiter, <span data-jupiter>2.2</span>.</b> Still the best-looking in the solar system.</li>
+          <li><b>Next birthday on a Friday:</b> <span data-next-friday>27 Oct 2028</span>.</li>
+        </ul>
+        <form class="cmp" data-compare>
+          <label for="dob">Older or younger than me? Your birthday</label>
+          <div class="cmp-row"><input id="dob" name="dob" type="date" min="1900-01-01" max="2100-12-31" required><button type="submit">Compare</button></div>
+          <p class="cmp-out" data-compare-out aria-live="polite"></p>
+        </form>
+        <div class="notes-foot"><button class="ics" type="button" data-ics>Add my birthday to your calendar</button>
+        <p class="notes-src mono">Sources: Wikipedia (PlayStation 2; Expedition 1), LPL and Calendar-12 moon tables, NASA planetary fact sheet.</p></div>
+      </div>
     </div>
   </div>
 </header>
@@ -473,5 +496,6 @@
 <script src="assets/stickers.js?v=2" defer></script>
 <script src="assets/main.js?v=21" defer></script>
 <script src="assets/shelf.js?v=1" defer></script>
+<script src="assets/play.js?v=1" defer></script>
 </body>
 </html>

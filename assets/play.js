@@ -1,0 +1,53 @@
+// Interactive extras. Each block stands alone and quietly skips if its markup is missing.
+const PLAY = (() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const anim = !!window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = { // per-browser memory only; private windows and blocked storage just forget
+    get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+  return { $, $$, anim, store, DAY: 864e5, BORN: Date.UTC(2000, 9, 27), WEEK: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] };
+})();
+
+/* ---------- birthday release notes + "older or younger than me?" + calendar file ---------- */
+(() => {
+  const { $, anim, DAY, BORN, WEEK } = PLAY, notes = $('[data-notes]'), btn = $('[data-notes-open]');
+  if (!notes || !btn) return;
+  const toggle = () => {
+    const show = notes.hidden;
+    notes.hidden = !show; btn.setAttribute('aria-expanded', show);
+    btn.textContent = show ? 'Close the release notes' : 'Read the release notes';
+    if (show && anim) gsap.from(notes, { clipPath: 'inset(0 0 100% 0)', y: -14, duration: .7, ease: 'power3.out', clearProps: 'clipPath,transform' });
+  };
+  btn.addEventListener('click', toggle);
+  $('.seal')?.addEventListener('click', toggle);
+
+  const days = (Date.now() - (BORN - 4 * 36e5)) / DAY; // UAE midnight, same start as the age clock
+  $('[data-mars]').textContent = (days / 686.98).toFixed(1);
+  $('[data-jupiter]').textContent = (days / 4332.59).toFixed(1);
+  let y = new Date().getUTCFullYear();
+  if (Date.now() >= Date.UTC(y, 9, 28) - 4 * 36e5) y++;
+  while (new Date(Date.UTC(y, 9, 27)).getUTCDay() !== 5) y++;
+  $('[data-next-friday]').textContent = `27 Oct ${y}`;
+
+  const form = $('[data-compare]'), out = $('[data-compare-out]');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(form.elements.dob.value); if (!m) return;
+    const t = Date.UTC(+m[1], m[2] - 1, +m[3]), gap = Math.round((t - BORN) / DAY), wd = WEEK[new Date(t).getUTCDay()];
+    const n = Math.abs(gap).toLocaleString('en-GB');
+    out.textContent = gap === 0 ? `Same birthday as me. A Friday baby too. Excellent taste.`
+      : gap > 0 ? `I'm ${n} days older than you. You were born on a ${wd}. I'll allow it.`
+      : `You're ${n} days older than me. Respect. ${wd === 'Friday' ? 'A Friday too. Good start.' : `Still, I got a Friday. You got a ${wd}.`}`;
+    if (anim) gsap.from(out, { y: 8, autoAlpha: 0, duration: .4, ease: 'power2.out' });
+  });
+
+  $('[data-ics]').addEventListener('click', () => {
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MBJ//Birthday//EN', 'BEGIN:VEVENT', 'UID:mbj-birthday@babyishere.github.io', `DTSTAMP:${stamp}`,
+      'DTSTART;VALUE=DATE:20001027', 'RRULE:FREQ=YEARLY', "SUMMARY:MBJ's birthday", 'DESCRIPTION:Wish him a happy birthday. He will be expecting it.', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'mbj-birthday.ics';
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+})();

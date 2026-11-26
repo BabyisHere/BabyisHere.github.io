@@ -595,3 +595,23 @@ a.vstub:hover { text-decoration:underline; }
 .t-staff .hw-crest { height:52px; filter:drop-shadow(0 2px 2px rgba(20,22,26,.25)); }
 .t-transit .when { display:flex; justify-content:space-between; align-items:center; gap:10px; }
 .t-transit .when .tk-logo { height:20px; }
+
+/* birthday release notes: a receipt that tears out under the age stub */
+.notes-btn { justify-self:start; margin-top:6px; min-height:44px; padding:10px 16px; border:1.5px solid var(--ink); border-radius:999px; background:var(--yellow); color:var(--ink); font:700 .75rem var(--mono); text-transform:uppercase; letter-spacing:.06em; cursor:pointer; }
+.notes-btn[aria-expanded="true"] { background:var(--ink); color:var(--yellow); }
+.seal { cursor:pointer; }
+.notes { margin:0 14px; }
+.notes-paper { background:#FFF9EF; border:1px dashed var(--rule); border-top:0; border-radius:0 0 18px 18px; padding:clamp(20px,3vw,34px); display:grid; gap:16px; box-shadow:0 30px 60px -24px rgba(20,22,26,.3);
+  -webkit-mask:radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 18px 100% repeat-x; mask:radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 18px 100% repeat-x; padding-bottom:clamp(28px,4vw,44px); }
+.notes-h { font-size:.75rem; letter-spacing:.12em; text-transform:uppercase; color:var(--tomato-t); }
+.notes-ship { font:800 clamp(1.4rem,2.6vw,2.1rem)/1.05 var(--display); letter-spacing:-.01em; }
+.notes-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:10px 28px; }
+.notes-list li { padding:10px 0; border-top:1px dashed var(--rule); }
+.cmp { display:grid; gap:8px; padding:16px; background:var(--paper-2); border-radius:14px; }
+.cmp label { font-weight:700; }
+.cmp-row { display:flex; gap:10px; flex-wrap:wrap; }
+.cmp input { min-height:44px; padding:8px 12px; border:1.5px solid var(--ink); border-radius:10px; background:#fff; font:500 1rem var(--mono); color:var(--ink); }
+.cmp button, .ics { min-height:44px; padding:10px 18px; border:0; border-radius:999px; background:var(--ink); color:var(--paper); font:700 .75rem var(--mono); text-transform:uppercase; letter-spacing:.06em; cursor:pointer; }
+.cmp-out { font:700 1.05rem/1.35 var(--display); min-height:1.4em; }
+.notes-foot { display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; justify-content:space-between; }
+.notes-src { font-size:.68rem; color:var(--mute); }
