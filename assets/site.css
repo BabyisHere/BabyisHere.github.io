@@ -587,11 +587,11 @@ a.vstub:hover { text-decoration:underline; }
   .wall { grid-template-columns:repeat(auto-fill,minmax(54px,1fr)); padding:0 6px; }
 }
 
-@media (min-width:641px) and (max-width:1023px) { .vgrid { grid-template-columns:repeat(2,minmax(0,1fr)); } .vt-next { grid-column:1 / -1; } }
+@media (min-width:641px) and (max-width:1023px) { .vgrid { grid-template-columns:repeat(2,minmax(0,1fr)); } .vt-next { grid-column:1 / -1; } .vt-next .vfill { min-height:230px; justify-content:flex-start; } }
 /* company logos on the career tickets: one colour, so they print like the ticket's own ink */
 .tk-logo { display:block; height:22px; width:auto; max-width:96px; object-fit:contain; flex:none; }
 .tk-logo.on-dark { filter:brightness(0) invert(1); }
 .lb-brand { display:flex; justify-content:flex-end; margin-bottom:10px; }
-.t-lanyard .pass-top .tk-logo { height:28px; margin-left:auto; }
+.t-lanyard .pass-foot .tk-logo { height:32px; max-width:92px; margin-left:auto; }
 .t-staff .band-l { display:inline-flex; align-items:center; gap:10px; }
-.t-staff .band .tk-logo { height:16px; }
+.t-staff .band .tk-logo { height:24px; margin-block:-4px; }
