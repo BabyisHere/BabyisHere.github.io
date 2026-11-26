@@ -4,7 +4,7 @@ const SHELF = [
   ['Armani', 'Stronger With You', '100ml', 'armani-stronger-with-you'], ['Armani', 'Stronger With You Absolutely', '100ml', 'armani-stronger-with-you-absolutely'], ['Armani', 'Code', '125ml', 'armani-code'],
   ['Azzaro', 'The Most Wanted', '100ml', 'azzaro-the-most-wanted'], ['Azzaro', 'Chrome', '100ml', 'azzaro-chrome'],
   ['Montblanc', 'Explorer', '50ml', 'montblanc-explorer'], ['Montblanc', 'Explorer Ultra Blue', '100ml', 'montblanc-explorer-ultra-blue'],
-  ['Hermès', "Terre d'Hermès", '100ml', 'hermes-terre-d-hermes'], ['Burberry', 'Hero', '100ml', 'burberry-hero'],
+  ['Hermès', "Terre d'Hermès", '100ml', 'hermes-terre-d-hermes'], ['Burberry', 'Hero Parfum', '100ml', 'burberry-hero'],
   ['Swiss Arabian', 'Shaghaf Oud Abyad', '100ml', 'swiss-arabian-shaghaf-oud-abyad'], ['Swiss Arabian', 'Incense 01', '', 'swiss-arabian-incense-01'], ['Swiss Arabian', 'Shaghaf Amber Infusion', '', 'swiss-arabian-shaghaf-amber-infusion'],
   ['Al Majed Oud', 'Rasmi Night', '100ml', 'al-majed-oud-rasmi-night'], ['Essential Parfums', 'Nice Bergamote', '100ml', 'essential-parfums-nice-bergamote'],
   ['Lattafa', 'Khamrah', '', 'lattafa-khamrah'], ['Lattafa', 'Hayaati Gold Elixir', '100ml', 'lattafa-hayati'], ['Lattafa', 'Musamam', '', 'lattafa-musamam'], ['Lattafa', 'Dynasty', '', 'lattafa-dynasty'], ['Lattafa', 'Qaed Al Fursan', '', 'lattafa-qaed-al-fursan'],
@@ -12,10 +12,10 @@ const SHELF = [
   ['French Avenue', 'Aether', '100ml', 'french-avenue-aether'], ['French Avenue', 'Vulcan Feu', '', 'french-avenue-vulcan-feu'],
   ['Afnan', 'Turathi Electric', '100ml', 'afnan-turathi-electric'], ['Afnan', "Supremacy Collector's", '', 'afnan-supremacy-collectors'],
   ['Rasasi', 'Hawas Chrome', '100ml', 'hawas-chrome'], ['Parfums de Marly', 'Castley', '', 'parfums-de-marly-castley'], ['Khadlaj', 'Island', '', 'khadlaj-island'],
-  ['Ahmed Al Maghribi', 'Summer Oud', '', 'ahmed-al-maghribi-summer-oud'], ['Ahmed Al Maghribi', 'Kaaf', '', 'ahmed-al-maghribi-kaaf'], ['Ahmed Al Maghribi', 'Thaqaf', '', ''],
+  ['Ahmed Al Maghribi', 'Summer Oud', '', 'ahmed-al-maghribi-summer-oud'], ['Ahmed Al Maghribi', 'Kaaf', '', 'ahmed-al-maghribi-kaaf'], ['Ahmed Al Maghribi', 'Thaqaf', '', 'ahmed-al-maghribi-thaqaf'],
   ['Amouage', 'Epic Man', '', 'amouage-epic-man'], ['Cristiano Ronaldo', 'CR7 Legacy', '', 'cr7-legacy'], ['Guy Laroche', 'Drakkar Noir', '', 'drakkar-noir'], ['Paco Rabanne', 'Invictus', '', 'paco-rabanne-invictus'],
   ['Hugo Boss', 'Hugo Man', '', 'hugo-boss-boss-man'], ['Hugo Boss', 'The Scent', '', 'hugo-boss-the-scent'], ['Dior', 'Sauvage', '', 'dior-sauvage'], ['Dior', 'Fahrenheit', '', 'dior-fahrenheit'],
-  ['Calvin Klein', 'CK One', '', 'calvin-klein-ck-one'], ['Calvin Klein', 'Euphoria', '', 'calvin-klein-euphoria'], ['Gucci', 'Guilty', '', 'gucci-guilty'], ['Joop!', 'Homme', '', 'joop-homme'],
+  ['Calvin Klein', 'CK One', '', 'calvin-klein-ck-one'], ['Calvin Klein', 'Euphoria', '', 'calvin-klein-euphoria'], ['Gucci', 'Guilty Eau de Parfum', '', 'gucci-guilty'], ['Joop!', 'Wow!', '', 'joop-wow'],
   ["Penhaligon's", 'Halfeti', '', 'penhaligons-halfeti'], ['Gissah', 'Imperial Valley', '', 'gissah-imperial-valley'], ['Davidoff', 'Adventure', '', 'davidoff-adventure'],
 ];
 console.assert(new Set(SHELF.map(b => b[0] + b[1])).size === SHELF.length, 'shelf: duplicate bottle');
