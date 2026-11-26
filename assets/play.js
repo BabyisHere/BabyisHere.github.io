@@ -81,3 +81,23 @@ const PLAY = (() => {
   }));
   render();
 })();
+
+/* ---------- high scores: enter your initials ---------- */
+(() => {
+  const { $, anim, store } = PLAY, form = $('[data-initials]'), body = $('.board tbody'); if (!form || !body) return;
+  const place = body.rows.length + 1;
+  const addRow = ini => {
+    body.querySelector('tr.you')?.remove();
+    const tr = body.insertRow(); tr.className = 'you';
+    ['0', 'Visited my website. Respectable.', ini].forEach(t => { tr.insertCell().textContent = t; });
+    if (anim) gsap.from(tr, { x: -24, autoAlpha: 0, duration: .5, ease: 'power3.out' });
+  };
+  const saved = store.get('mbj-initials', '');
+  if (/^[A-Z]{1,3}$/.test(saved)) addRow(saved);
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = form.elements.ini.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3); if (!v) return;
+    store.set('mbj-initials', v); addRow(v);
+    $('[data-initials-msg]').textContent = `${v}, you're on the board. Place ${place}, right below me. Naturally.`;
+  });
+})();

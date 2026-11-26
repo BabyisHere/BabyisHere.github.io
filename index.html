@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <!-- bump ?v= on site.css and main.js with each release so browsers fetch the new files -->
-<link rel="stylesheet" href="assets/site.css?v=42">
+<link rel="stylesheet" href="assets/site.css?v=43">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -151,6 +151,7 @@
         <tr><td data-scramble>RECORD</td><td>Most events held in a three-year period</td><td>MBJ</td></tr>
       </tbody>
     </table>
+    <form class="initials" data-initials><label for="ini">Enter your initials</label><div class="ini-row"><input id="ini" name="ini" maxlength="3" autocomplete="off" spellcheck="false" pattern="[A-Za-z]{1,3}" required><button type="submit">Enter</button></div><p class="ini-msg" data-initials-msg aria-live="polite"></p></form>
   </div>
 </section>
 
@@ -498,6 +499,6 @@
 <script src="assets/stickers.js?v=2" defer></script>
 <script src="assets/main.js?v=21" defer></script>
 <script src="assets/shelf.js?v=1" defer></script>
-<script src="assets/play.js?v=3" defer></script>
+<script src="assets/play.js?v=4" defer></script>
 </body>
 </html>
