@@ -43,6 +43,8 @@ const UNITS = [
   ['days', (a, ms) => nf(ms / 864e5, 4)],
   ['hours', (a, ms) => nf(ms / 36e5, 2)],
   ['seconds', (a, ms) => Math.floor(ms / 1e3).toLocaleString('en-GB')],
+  ['Mars years', (a, ms) => (ms / 864e5 / 686.98).toFixed(8)], // NASA planetary fact sheet: Mars orbit 686.98 days
+  ['Jupiter years', (a, ms) => (ms / 864e5 / 4332.59).toFixed(9)], // Jupiter orbit 4,332.59 days
 ];
 const MILESTONES = [[BIRTH + 1e4 * 864e5, 'Day 10,000'], [BIRTH + 1e12, 'Second 1,000,000,000'], [BIRTH + 15e3 * 864e5, 'Day 15,000']];
 
