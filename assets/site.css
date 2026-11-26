@@ -623,3 +623,8 @@ a.vstub:hover { text-decoration:underline; }
 .vote button[aria-pressed="true"] { background:var(--paper); color:var(--ink); }
 .vote button[aria-pressed="true"] .vote-box::after { content:'✗'; position:absolute; inset:-6px 0 0 1px; font:800 1.3rem/1 var(--display); color:var(--tomato); }
 .vote-msg { font:700 1rem var(--display); color:var(--yellow); }
+
+/* passport stamps on the country chips */
+.chips button.stamped { position:relative; }
+.chips button.stamped::after { content:'✓'; position:absolute; top:-9px; right:-7px; width:20px; height:20px; display:grid; place-items:center; border-radius:50%; background:var(--tomato); color:#fff; font:800 .7rem/1 var(--body); rotate:-12deg; box-shadow:0 2px 0 rgba(20,22,26,.25); }
+.stamp-count { flex-basis:100%; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; margin-top:6px; }

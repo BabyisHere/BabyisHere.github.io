@@ -62,3 +62,22 @@ const PLAY = (() => {
     if (on && anim) gsap.fromTo('[data-stamp]', { scale: 2.4, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: .45, ease: 'back.out(1.4)' });
   });
 })();
+
+/* ---------- passport: tap a country to stamp it ---------- */
+(() => {
+  const { $, $$, anim, store } = PLAY, count = $('[data-stamp-count]'); if (!count) return;
+  const chips = $$('.chipgroup').filter(g => /^(Worked|Visited)$/.test(g.querySelector('p')?.textContent.trim())).flatMap(g => $$('button', g));
+  const stamped = new Set(store.get('mbj-stamps', []).filter(id => chips.some(b => b.dataset.id === id)));
+  const render = () => {
+    chips.forEach(b => { const on = stamped.has(b.dataset.id); b.classList.toggle('stamped', on); b.setAttribute('aria-pressed', on); });
+    const n = stamped.size, all = chips.length;
+    count.textContent = n === all ? `All ${all} stamped. You've been everywhere I have. Respect.` : `Tap a country to stamp it · ${n} of my ${all} stamped`;
+  };
+  chips.forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.id;
+    stamped.has(id) ? stamped.delete(id) : stamped.add(id);
+    store.set('mbj-stamps', [...stamped]); render();
+    if (stamped.has(id) && anim) gsap.fromTo(b, { scale: 1.25 }, { scale: 1, duration: .4, ease: 'back.out(3)' });
+  }));
+  render();
+})();
