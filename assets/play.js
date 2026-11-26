@@ -101,3 +101,14 @@ const PLAY = (() => {
     $('[data-initials-msg]').textContent = `${v}, you're on the board. Place ${place}, right below me. Naturally.`;
   });
 })();
+
+/* ---------- contact: your time beside mine ---------- */
+(() => {
+  const { $ } = PLAY, box = $('[data-yours]'); if (!box) return;
+  const upd = () => {
+    $('[data-your-time]').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const gap = 4 + new Date().getTimezoneOffset() / 60, h = Math.abs(gap); // UAE is UTC+4 all year
+    $('[data-your-gap]').textContent = gap === 0 ? 'Same as mine. Neighbours.' : `${h} hour${h === 1 ? '' : 's'} ${gap > 0 ? 'behind' : 'ahead of'} me`;
+  };
+  upd(); box.hidden = false; setInterval(upd, 30e3);
+})();

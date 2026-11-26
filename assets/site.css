@@ -637,3 +637,7 @@ a.vstub:hover { text-decoration:underline; }
 .initials input { width:6.5ch; min-height:44px; padding:8px 12px; border:2px solid var(--ink); border-radius:10px; background:#fff; font:800 1.4rem var(--mono); text-transform:uppercase; letter-spacing:.2em; color:var(--ink); }
 .initials button { min-height:44px; padding:10px 20px; border:0; border-radius:999px; background:var(--ink); color:var(--paper); font:700 .8rem var(--mono); text-transform:uppercase; letter-spacing:.06em; cursor:pointer; }
 .ini-msg { font-weight:700; min-height:1.4em; }
+
+/* contact: the visitor's clock under mine */
+.yours { margin-top:14px; padding-top:14px; border-top:1px dashed rgba(20,22,26,.25); display:grid; gap:4px; }
+.clock-sm { font-size:clamp(1.8rem,3.4vw,2.6rem); }
