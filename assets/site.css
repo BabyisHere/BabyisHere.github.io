@@ -428,7 +428,8 @@ a.vstub:hover { text-decoration:underline; }
 .toast { position:fixed; left:50%; top:22%; z-index:95; translate:-50% 0; rotate:-4deg; background:var(--yellow); color:var(--ink); border:3px solid var(--ink); border-radius:16px; padding:14px 30px; font:800 clamp(2.4rem,7vw,4rem)/1 var(--display); box-shadow:8px 8px 0 var(--ink); }
 
 @media (prefers-reduced-motion:reduce) {
-  *, *::before, *::after { animation:none !important; transition:none !important; }
+  /* finish every animation instantly instead of removing it, so state changes (fills, stamps, draws) still land */
+  *, *::before, *::after { animation-duration:.001ms !important; animation-delay:0s !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; transition-delay:0s !important; }
 }
 
 /* the unannounced venture stays behind caution tape */
