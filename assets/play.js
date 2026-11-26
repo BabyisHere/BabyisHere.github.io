@@ -51,3 +51,14 @@ const PLAY = (() => {
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   });
 })();
+
+/* ---------- ballot: cast a vote, the stamp lands again ---------- */
+(() => {
+  const { $, anim } = PLAY, vote = $('[data-vote]'); if (!vote) return;
+  vote.addEventListener('click', () => {
+    const on = vote.getAttribute('aria-pressed') !== 'true';
+    vote.setAttribute('aria-pressed', on);
+    $('[data-vote-msg]').textContent = on ? 'Vote counted. Still disqualified. Worth it.' : 'Vote withdrawn. Bold.';
+    if (on && anim) gsap.fromTo('[data-stamp]', { scale: 2.4, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: .45, ease: 'back.out(1.4)' });
+  });
+})();

@@ -615,3 +615,11 @@ a.vstub:hover { text-decoration:underline; }
 .cmp-out { font:700 1.05rem/1.35 var(--display); min-height:1.4em; }
 .notes-foot { display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; justify-content:space-between; }
 .notes-src { font-size:.68rem; color:var(--mute); }
+
+/* ballot: the visitor gets a vote */
+.vote { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-top:16px; }
+.vote button { display:inline-flex; align-items:center; gap:12px; min-height:44px; padding:10px 18px 10px 12px; border:2px solid var(--paper); border-radius:999px; background:transparent; color:var(--paper); font:700 .8rem var(--mono); text-transform:uppercase; letter-spacing:.06em; cursor:pointer; }
+.vote-box { width:22px; height:22px; border:2px solid currentColor; border-radius:4px; position:relative; }
+.vote button[aria-pressed="true"] { background:var(--paper); color:var(--ink); }
+.vote button[aria-pressed="true"] .vote-box::after { content:'✗'; position:absolute; inset:-6px 0 0 1px; font:800 1.3rem/1 var(--display); color:var(--tomato); }
+.vote-msg { font:700 1rem var(--display); color:var(--yellow); }
