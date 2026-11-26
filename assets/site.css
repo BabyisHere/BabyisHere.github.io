@@ -592,6 +592,7 @@ a.vstub:hover { text-decoration:underline; }
 .tk-logo { display:block; height:22px; width:auto; max-width:96px; object-fit:contain; flex:none; }
 .tk-logo.on-dark { filter:brightness(0) invert(1); }
 .lb-brand { display:flex; justify-content:flex-end; margin-bottom:10px; }
-.t-lanyard .pass-foot .tk-logo { height:32px; max-width:92px; margin-left:auto; }
+.t-lanyard .pass-foot { flex-wrap:wrap; row-gap:10px; }
+.t-lanyard .pass-foot .tk-logo { height:30px; max-width:92px; margin-left:auto; }
 .t-staff .band-l { display:inline-flex; align-items:center; gap:10px; }
 .t-staff .band .tk-logo { height:24px; margin-block:-4px; }
