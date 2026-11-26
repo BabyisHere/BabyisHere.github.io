@@ -200,7 +200,7 @@ async function passport() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
   chips.forEach(b => {
     const go = () => {
-      const id = b.dataset.id, anchor = $(`.m-pin[data-id="${id}"], .m-dot[data-id="${id}"]`, svg);
+      const id = b.dataset.id, anchor = $(`.m-pin[data-id="${id}"], .m-dot[data-id="${id}"]`, svg) || $(`path[data-id="${id}"]`, svg); // coming-soon countries have no dot, so anchor on the country itself
       const br = box.getBoundingClientRect(), ar = anchor.getBoundingClientRect();
       show(id, null, ar.left - br.left + ar.width / 2, ar.top - br.top, false);
       live.textContent = `${INFO.get(id).name}: ${INFO.get(id).tag}`;
