@@ -110,5 +110,5 @@ const PLAY = (() => {
     const gap = 4 + new Date().getTimezoneOffset() / 60, h = Math.abs(gap); // UAE is UTC+4 all year
     $('[data-your-gap]').textContent = gap === 0 ? 'Same as mine. Neighbours.' : `${h} hour${h === 1 ? '' : 's'} ${gap > 0 ? 'behind' : 'ahead of'} me`;
   };
-  upd(); box.hidden = false; setInterval(upd, 30e3);
+  upd(); box.hidden = false; setInterval(upd, 1e3);
 })();
