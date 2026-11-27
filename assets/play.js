@@ -1,40 +1,54 @@
 // Interactive extras. Each block stands alone and quietly skips if its markup is missing.
+// Uses main.js globals: $, $$, reduce, UAE, BIRTH, bday, ORBIT.
 const PLAY = (() => {
-  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const anim = !!window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const store = { // per-browser memory only; private windows and blocked storage just forget
     get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
-  return { $, $$, anim, store, DAY: 864e5, BORN: Date.UTC(2000, 9, 27), WEEK: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] };
+  const DAY = 864e5;
+  // first 27 Oct that falls on a Friday, counting from the birthday still to come (or today's, until UAE midnight)
+  const nextFridayBirthday = now => {
+    let y = new Date(now + UAE).getUTCFullYear();
+    if (now >= bday(y) + DAY) y++;
+    while (new Date(Date.UTC(y, 9, 27)).getUTCDay() !== 5) y++;
+    return y;
+  };
+  const dayGap = t => Math.round((t - BIRTH - UAE) / DAY); // t = visitor's birthday at UTC midnight; >0 means I'm older
+  const refresh = () => window.ScrollTrigger?.refresh(); // layout changed: pinned sections must re-measure
+  return { anim: !!window.gsap && !reduce, store, DAY, refresh, nextFridayBirthday, dayGap,
+    WEEK: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] };
 })();
+
+// self-checks for the date maths (see the console)
+console.assert(PLAY.dayGap(Date.UTC(1995, 5, 15)) === -1961 && PLAY.dayGap(Date.UTC(2000, 9, 27)) === 0 && PLAY.dayGap(Date.UTC(2000, 9, 28)) === 1, 'dayGap');
+console.assert(PLAY.nextFridayBirthday(Date.UTC(2026, 10, 27)) === 2028 && PLAY.nextFridayBirthday(Date.UTC(2028, 9, 27, 19, 59)) === 2028
+  && PLAY.nextFridayBirthday(Date.UTC(2028, 9, 27, 20, 0)) === 2034, 'nextFridayBirthday: rolls over at UAE midnight');
+console.assert(age(Date.UTC(2026, 9, 26, 19, 59)).years === 25 && age(Date.UTC(2026, 9, 26, 20, 0)).years === 26, 'age: birthday starts at UAE midnight');
 
 /* ---------- birthday release notes + "older or younger than me?" + calendar file ---------- */
 (() => {
-  const { $, anim, DAY, BORN, WEEK } = PLAY, notes = $('[data-notes]'), btn = $('[data-notes-open]');
+  const { anim, DAY, WEEK, refresh, nextFridayBirthday, dayGap } = PLAY, notes = $('[data-notes]'), btn = $('[data-notes-open]');
   if (!notes || !btn) return;
   const toggle = () => {
     const show = notes.hidden;
     notes.hidden = !show; btn.setAttribute('aria-expanded', show);
     btn.textContent = show ? 'Close the release notes' : 'Read the release notes';
+    refresh();
     if (show && anim) gsap.from(notes, { clipPath: 'inset(0 0 100% 0)', y: -14, duration: .7, ease: 'power3.out', clearProps: 'clipPath,transform' });
   };
   btn.addEventListener('click', toggle);
   $('.seal')?.addEventListener('click', toggle);
 
-  const days = (Date.now() - (BORN - 4 * 36e5)) / DAY; // UAE midnight, same start as the age clock
-  $('[data-mars]').textContent = (days / 686.98).toFixed(1);
-  $('[data-jupiter]').textContent = (days / 4332.59).toFixed(1);
-  let y = new Date().getUTCFullYear();
-  if (Date.now() >= Date.UTC(y, 9, 28) - 4 * 36e5) y++;
-  while (new Date(Date.UTC(y, 9, 27)).getUTCDay() !== 5) y++;
-  $('[data-next-friday]').textContent = `27 Oct ${y}`;
+  const days = (Date.now() - BIRTH) / DAY;
+  $('[data-mars]').textContent = (days / ORBIT.mars).toFixed(1);
+  $('[data-jupiter]').textContent = (days / ORBIT.jupiter).toFixed(1);
+  $('[data-next-friday]').textContent = `27 Oct ${nextFridayBirthday(Date.now())}`;
 
   const form = $('[data-compare]'), out = $('[data-compare-out]');
   form.addEventListener('submit', e => {
     e.preventDefault();
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(form.elements.dob.value); if (!m) return;
-    const t = Date.UTC(+m[1], m[2] - 1, +m[3]), gap = Math.round((t - BORN) / DAY), wd = WEEK[new Date(t).getUTCDay()];
+    const t = Date.UTC(+m[1], m[2] - 1, +m[3]), gap = dayGap(t), wd = WEEK[new Date(t).getUTCDay()];
     const n = Math.abs(gap).toLocaleString('en-GB');
     out.textContent = gap === 0 ? `Same birthday as me. A Friday baby too. Excellent taste.`
       : gap > 0 ? `I'm ${n} days older than you. You were born on a ${wd}. I'll allow it.`
@@ -54,7 +68,7 @@ const PLAY = (() => {
 
 /* ---------- ballot: cast a vote, the stamp lands again ---------- */
 (() => {
-  const { $, anim } = PLAY, vote = $('[data-vote]'); if (!vote) return;
+  const { anim } = PLAY, vote = $('[data-vote]'); if (!vote) return;
   vote.addEventListener('click', () => {
     const on = vote.getAttribute('aria-pressed') !== 'true';
     vote.setAttribute('aria-pressed', on);
@@ -65,9 +79,10 @@ const PLAY = (() => {
 
 /* ---------- passport: tap a country to stamp it ---------- */
 (() => {
-  const { $, $$, anim, store } = PLAY, count = $('[data-stamp-count]'); if (!count) return;
+  const { anim, store } = PLAY, count = $('[data-stamp-count]'); if (!count) return;
   const chips = $$('.chipgroup').filter(g => /^(Worked|Visited)$/.test(g.querySelector('p')?.textContent.trim())).flatMap(g => $$('button', g));
-  const stamped = new Set(store.get('mbj-stamps', []).filter(id => chips.some(b => b.dataset.id === id)));
+  const raw = store.get('mbj-stamps', []);
+  const stamped = new Set((Array.isArray(raw) ? raw : []).filter(id => chips.some(b => b.dataset.id === id)));
   const render = () => {
     chips.forEach(b => { const on = stamped.has(b.dataset.id); b.classList.toggle('stamped', on); b.setAttribute('aria-pressed', on); });
     const n = stamped.size, all = chips.length;
@@ -84,12 +99,13 @@ const PLAY = (() => {
 
 /* ---------- high scores: enter your initials ---------- */
 (() => {
-  const { $, anim, store } = PLAY, form = $('[data-initials]'), body = $('.board tbody'); if (!form || !body) return;
+  const { anim, store, refresh } = PLAY, form = $('[data-initials]'), body = $('.board tbody'); if (!form || !body) return;
   const place = body.rows.length + 1;
   const addRow = ini => {
     body.querySelector('tr.you')?.remove();
     const tr = body.insertRow(); tr.className = 'you';
     ['0', 'Visited my website. Respectable.', ini].forEach(t => { tr.insertCell().textContent = t; });
+    refresh();
     if (anim) gsap.from(tr, { x: -24, autoAlpha: 0, duration: .5, ease: 'power3.out' });
   };
   const saved = store.get('mbj-initials', '');
@@ -104,10 +120,10 @@ const PLAY = (() => {
 
 /* ---------- contact: your time beside mine ---------- */
 (() => {
-  const { $ } = PLAY, box = $('[data-yours]'); if (!box) return;
+  const box = $('[data-yours]'); if (!box) return;
   const upd = () => {
     $('[data-your-time]').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    const gap = 4 + new Date().getTimezoneOffset() / 60, h = Math.abs(gap); // UAE is UTC+4 all year
+    const gap = UAE / 36e5 + new Date().getTimezoneOffset() / 60, h = Math.abs(gap);
     $('[data-your-gap]').textContent = gap === 0 ? 'Same as mine. Neighbours.' : `${h} hour${h === 1 ? '' : 's'} ${gap > 0 ? 'behind' : 'ahead of'} me`;
   };
   upd(); box.hidden = false; setInterval(upd, 1e3);

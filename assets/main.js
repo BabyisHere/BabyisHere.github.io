@@ -26,6 +26,7 @@ if (!reduce) {
 const UAE = 4 * 3600e3; // UTC+4 all year, no daylight saving
 const BIRTH = Date.UTC(2000, 9, 27) - UAE; // 00:00 UAE on 27 Oct 2000; the birth hour is unknown, so the clock starts at midnight
 const bday = y => Date.UTC(y, 9, 27) - UAE;
+const ORBIT = { mars: 686.98, jupiter: 4332.59 }; // days per orbit, NASA planetary fact sheets
 function age(now) {
   const uae = new Date(now + UAE);
   let y = uae.getUTCFullYear();
@@ -43,8 +44,8 @@ const UNITS = [
   ['days', (a, ms) => nf(ms / 864e5, 4)],
   ['hours', (a, ms) => nf(ms / 36e5, 2)],
   ['seconds', (a, ms) => Math.floor(ms / 1e3).toLocaleString('en-GB')],
-  ['Mars years', (a, ms) => (ms / 864e5 / 686.98).toFixed(8)], // NASA planetary fact sheet: Mars orbit 686.98 days
-  ['Jupiter years', (a, ms) => (ms / 864e5 / 4332.59).toFixed(9)], // Jupiter orbit 4,332.59 days
+  ['Mars years', (a, ms) => (ms / 864e5 / ORBIT.mars).toFixed(8)],
+  ['Jupiter years', (a, ms) => (ms / 864e5 / ORBIT.jupiter).toFixed(9)],
 ];
 const MILESTONES = [[BIRTH + 1e4 * 864e5, 'Day 10,000'], [BIRTH + 1e12, 'Second 1,000,000,000'], [BIRTH + 15e3 * 864e5, 'Day 15,000']];
 
@@ -502,11 +503,12 @@ function vantaGlobe() {
   const el = $('[data-globe]');
   const ok = matchMedia('(min-width: 1024px)').matches && fine && !reduce && !navigator.connection?.saveData && (navigator.hardwareConcurrency || 4) >= 4;
   if (!ok) return; // the section's navy background is the fallback
-  const load = src => new Promise((res, rej) => document.head.append(Object.assign(document.createElement('script'), { src, onload: res, onerror: rej })));
+  const load = (src, integrity) => new Promise((res, rej) => document.head.append(Object.assign(document.createElement('script'), { src, integrity, crossOrigin: 'anonymous', onload: res, onerror: rej })));
   let fx = null, loading = null;
   new IntersectionObserver(async ([entry]) => {
     if (entry.isIntersecting && !fx) {
-      loading ||= load('https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js').then(() => load('https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.globe.min.js'));
+      loading ||= load('https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js', 'sha384-9EQoUIJYrv09/oYhSxnw1VpLcfPw3BM9dE7+D/3wGUPeLLa7F9Z6OAoD+i/M6FK9')
+        .then(() => load('https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.globe.min.js', 'sha384-HiLexGd74hcQ6g/RxA2NsDBwbmX+PmKsMBVLRsUWFwFJth+ybhAQ6N90hz80HeSD'));
       try { await loading; } catch { return; }
       if (!fx) fx = VANTA.GLOBE({ el, THREE, mouseControls: true, touchControls: false, gyroControls: false, scale: 1, size: 1.1,
         color: 0xff4b2b, color2: 0x4fd1b5, backgroundColor: 0x1f3a5f });
