@@ -125,6 +125,9 @@ console.assert(age(Date.UTC(2026, 9, 26, 19, 59)).years === 25 && age(Date.UTC(2
     $('[data-your-time]').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     const gap = UAE / 36e5 + new Date().getTimezoneOffset() / 60, h = Math.abs(gap);
     $('[data-your-gap]').textContent = gap === 0 ? 'Same as mine. Neighbours.' : `${h} hour${h === 1 ? '' : 's'} ${gap > 0 ? 'behind' : 'ahead of'} me`;
+    const t = $('[data-tonight]'), hr = new Date().getHours();
+    if (t) t.textContent = hr >= 18 || hr < 4 ? 'Evening where you are. Need tonight\u2019s perfume?'
+      : hr < 12 ? 'Morning where you are. Need today\u2019s perfume?' : 'Afternoon where you are. Plan tonight\u2019s perfume now.';
   };
   upd(); box.hidden = false; setInterval(upd, 1e3);
 })();
@@ -188,7 +191,7 @@ console.assert(age(Date.UTC(2026, 9, 26, 19, 59)).years === 25 && age(Date.UTC(2
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { open(false); btn.focus(); } });
 
   // what counts as found
-  const CLICKS = [['[data-notes-open], .seal', 'notes'], ['[data-unit]', 'unit'], ['[data-vote]', 'vote'], ['[data-pick], [data-go="pick"]', 'pick'], ['[data-spray], [data-stage-btl]', 'spray']];
+  const CLICKS = [['[data-notes-open], .seal', 'notes'], ['[data-unit]', 'unit'], ['[data-vote]', 'vote'], ['[data-pick], [data-go="pick"]', 'pick'], ['[data-spray], [data-stage-btl]', 'spray'], ['[data-dart]', 'dart']];
   document.addEventListener('click', e => {
     CLICKS.forEach(([sel, k]) => { if (e.target.closest(sel)) hit(k); });
     const chip = e.target.closest('.chipgroup button');
@@ -200,4 +203,51 @@ console.assert(age(Date.UTC(2026, 9, 26, 19, 59)).years === 25 && age(Date.UTC(2
   });
   document.addEventListener('pointerdown', e => { if (e.target.closest('.snap')) hit('throw'); });
   render();
+})();
+
+/* ---------- nerf: fire a foam dart, it sticks to the nearest heading; tap it to pull it out ---------- */
+(() => {
+  const btn = $('[data-dart]'); if (!btn) return;
+  const darts = [];
+  const pull = d => {
+    darts.splice(darts.indexOf(d), 1);
+    if (PLAY.anim) gsap.to(d, { y: -24, autoAlpha: 0, duration: .3, ease: 'power2.in', onComplete: () => d.remove() }); else d.remove();
+  };
+  // a random point on the text of a heading in view (never the Nerf card's own title), so the darts spread out
+  const target = () => {
+    const b = btn.getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + b.height / 2, own = btn.closest('.bc'), hits = [];
+    $$('h1, h2, h3').forEach(el => {
+      if (own?.contains(el)) return;
+      const range = document.createRange(); range.selectNodeContents(el);
+      [...range.getClientRects()].filter(r => r.width > 30 && r.top > 60 && r.bottom < innerHeight - 20 && r.left >= 0 && r.right <= innerWidth
+        && Math.hypot(r.left + r.width / 2 - bx, r.top + r.height / 2 - by) > 90).forEach(r => hits.push({ el, r }));
+    });
+    if (!hits.length) return null;
+    const { el, r } = hits[Math.floor(Math.random() * hits.length)];
+    return { el, x: r.left + 20 + Math.random() * Math.max(0, r.width - 40), y: r.top + r.height * (.3 + Math.random() * .3) };
+  };
+  const stick = (d, el, x, y, angle) => {
+    el.classList.add('dart-host');
+    const hr = el.getBoundingClientRect();
+    d.classList.remove('is-flying');
+    gsap.set(d, { clearProps: 'x,y', left: x - hr.left - 58, top: y - hr.top - 6, rotation: angle });
+    el.append(d);
+    if (PLAY.anim) gsap.fromTo(d, { rotation: angle - 14 }, { rotation: angle, duration: 1.1, ease: 'elastic.out(1, .25)' });
+  };
+  btn.addEventListener('click', () => {
+    const t = target(); if (!t) return;
+    const d = document.createElement('button');
+    d.type = 'button'; d.className = 'dart'; d.setAttribute('aria-label', 'Pull the dart out'); d.innerHTML = '<i></i>';
+    d.addEventListener('click', e => { e.stopPropagation(); pull(d); });
+    darts.push(d); if (darts.length > 8) pull(darts[0]);
+    const b = btn.getBoundingClientRect(), sx = b.left + b.width / 2, sy = b.top;
+    const angle = Math.atan2(t.y - sy, t.x - sx) * 180 / Math.PI;
+    if (!PLAY.anim || !window.MotionPathPlugin) return stick(d, t.el, t.x, t.y, angle);
+    d.classList.add('is-flying'); document.body.append(d);
+    // flying: the tip (right end) follows an arc from the button to the target
+    gsap.set(d, { left: sx - 58, top: sy - 6, x: 0, y: 0 });
+    const dx = t.x - sx, dy = t.y - sy;
+    gsap.to(d, { duration: .55, ease: 'power1.in', motionPath: { path: [{ x: 0, y: 0 }, { x: dx / 2, y: Math.min(dy, 0) / 2 - 110 }, { x: dx, y: dy }], curviness: 1.2, autoRotate: true },
+      onComplete: () => stick(d, t.el, t.x, t.y, gsap.getProperty(d, 'rotation')) });
+  });
 })();
