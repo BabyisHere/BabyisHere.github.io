@@ -95,12 +95,50 @@ console.assert(new Set(SHELF.map(b => b[0] + b[1])).size === SHELF.length, 'shel
   });
 
   // the stage bottle: drag it, fling it, it springs back; tap it (or Spray) for a puff of mist
-  const sprayBtn = $('[data-spray]');
+  const sprayBtn = $('[data-spray]'), soundBtn = $('[data-sound]');
+
+  // the hiss: white noise through a falling band-pass, made in the browser (no file to load or fail)
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx = null, noise = null, voices = 0, lastHiss = 0, soundOn = true;
+  try { soundOn = localStorage.getItem('mbj-sound') !== 'off'; } catch {}
+  const setSound = on => {
+    soundOn = on; soundBtn.setAttribute('aria-pressed', on); soundBtn.textContent = on ? 'Sound on' : 'Sound off';
+    try { localStorage.setItem('mbj-sound', on ? 'on' : 'off'); } catch {}
+  };
+  function hiss() {
+    const now = performance.now();
+    if (!soundOn || !AC || voices >= 3 || now - lastHiss < 90) return; // rapid taps: at most 3 at once, 90ms apart
+    lastHiss = now;
+    try {
+      ctx ||= new AC(); // created inside the tap, so iOS allows it
+      if (ctx.state === 'suspended') ctx.resume();
+      if (!noise) {
+        noise = ctx.createBuffer(1, ctx.sampleRate * .5, ctx.sampleRate);
+        const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      const t = ctx.currentTime, src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = noise; src.playbackRate.value = .9 + Math.random() * .2;
+      hp.type = 'highpass'; hp.frequency.value = 2500;
+      bp.type = 'bandpass'; bp.Q.value = .8; bp.frequency.setValueAtTime(7000, t); bp.frequency.exponentialRampToValueAtTime(4200, t + .4);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.4, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + .45);
+      src.connect(hp).connect(bp).connect(g).connect(ctx.destination);
+      voices++; src.onended = () => { voices--; src.disconnect(); g.disconnect(); };
+      src.start(t); src.stop(t + .5);
+    } catch {}
+  }
+  document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
+  soundBtn.hidden = !AC;
+  soundBtn.addEventListener('click', () => setSound(!soundOn));
+  setSound(soundOn);
+
   function spray() {
-    if (!anim || cur < 0) return;
+    if (cur < 0) return;
+    hiss();
+    if (!anim) return; // reduced motion: the sound only, no flying mist
     const box = $('.stage-pod'), r = stageBtl.getBoundingClientRect(), pr = box.getBoundingClientRect();
     const x = r.left - pr.left + r.width * .55, y = r.top - pr.top + r.height * .05;
     gsap.fromTo(stageBtl, { rotation: 0 }, { rotation: -6, yoyo: true, repeat: 1, duration: .08 });
+    if (box.querySelectorAll('.mist').length > 60) return; // rapid taps: the mist stays a cloud, not a leak
     for (let k = 0; k < 28; k++) {
       const p = document.createElement('span'); p.className = 'mist'; box.append(p);
       gsap.set(p, { x, y, scale: .4 });
@@ -108,7 +146,7 @@ console.assert(new Set(SHELF.map(b => b[0] + b[1])).size === SHELF.length, 'shel
         scale: 2.5 + Math.random() * 3, opacity: 0, ease: 'power1.in', onComplete: () => p.remove() });
     }
   }
-  sprayBtn.hidden = !anim || !window.Physics2DPlugin;
+  sprayBtn.hidden = !(anim && window.Physics2DPlugin) && !AC;
   sprayBtn.addEventListener('click', spray);
   if (anim && window.Draggable && window.Physics2DPlugin) {
     gsap.registerPlugin(Draggable, Physics2DPlugin);

@@ -128,3 +128,76 @@ console.assert(age(Date.UTC(2026, 9, 26, 19, 59)).years === 25 && age(Date.UTC(2
   };
   upd(); box.hidden = false; setInterval(upd, 1e3);
 })();
+
+/* ---------- ledger: live clocks for the markets I work (UTC+3 and UTC+2, no daylight saving) ---------- */
+(() => {
+  const links = $$('[data-tz]'); if (!links.length) return;
+  const upd = () => links.forEach(a => {
+    $('[data-t]', a).textContent = new Date(Date.now() + a.dataset.tz * 36e5).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+  });
+  upd(); setInterval(upd, 15e3);
+})();
+
+/* ---------- off the clock: cards jump to their proof ---------- */
+(() => {
+  const btns = $$('[data-go]'); if (!btns.length) return;
+  const n = $('[data-shelf-count]'); if (n && typeof SHELF === 'object') n.textContent = SHELF.length;
+  const goTo = (el, then) => {
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    setTimeout(then, reduce ? 0 : 700);
+  };
+  const act = {
+    pick: () => goTo($('#shelf .stage-pod') || $('#shelf'), () => $('[data-pick]')?.click()),
+    cr7: () => {
+      const i = typeof SHELF === 'object' ? SHELF.findIndex(b => b[1] === 'CR7 Legacy') : -1;
+      goTo($('#shelf .stage-pod') || $('#shelf'), () => $(`#shelf .b[data-i="${i}"]`)?.click());
+    },
+    jacket: () => {
+      const snap = $('.snap img[src*="roll-02"]')?.closest('.snap'); if (!snap) return;
+      goTo(snap, () => {
+        snap.classList.add('is-called'); setTimeout(() => snap.classList.remove('is-called'), 2400);
+        if (PLAY.anim) gsap.fromTo(snap, { scale: 1 }, { scale: 1.12, yoyo: true, repeat: 1, duration: .35, ease: 'power2.out' });
+      });
+    },
+  };
+  btns.forEach(b => b.addEventListener('click', () => act[b.dataset.go]?.()));
+})();
+
+/* ---------- secrets: counts the hidden things a visitor finds (this browser only) ---------- */
+(() => {
+  const { store, anim } = PLAY, btn = $('[data-secrets]'), panel = $('[data-secrets-panel]'); if (!btn || !panel) return;
+  const keys = $$('[data-sec]', panel).map(li => li.dataset.sec);
+  const raw = store.get('mbj-secrets', []);
+  const found = new Set((Array.isArray(raw) ? raw : []).filter(k => keys.includes(k)));
+  const toast = $('[data-sec-toast]'); let tt;
+  const render = () => {
+    $('[data-sec-n]').textContent = found.size;
+    $$('[data-sec]', panel).forEach(li => li.classList.toggle('found', found.has(li.dataset.sec)));
+    $('[data-sec-done]').hidden = found.size < keys.length;
+  };
+  const hit = k => {
+    if (found.has(k) || !keys.includes(k)) return;
+    found.add(k); store.set('mbj-secrets', [...found]); render();
+    toast.textContent = found.size === keys.length ? 'Mission passed. All ' + keys.length + ' found.' : 'Secret found · ' + found.size + ' of ' + keys.length;
+    toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 2200);
+    if (anim) gsap.fromTo(btn.parentElement, { scale: 1.25 }, { scale: 1, duration: .5, ease: 'back.out(3)' });
+  };
+  const open = show => { panel.hidden = !show; btn.setAttribute('aria-expanded', show); };
+  btn.addEventListener('click', e => { e.stopPropagation(); open(panel.hidden); });
+  document.addEventListener('click', e => { if (!panel.hidden && !panel.contains(e.target)) open(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { open(false); btn.focus(); } });
+
+  // what counts as found
+  const CLICKS = [['[data-notes-open], .seal', 'notes'], ['[data-unit]', 'unit'], ['[data-vote]', 'vote'], ['[data-pick], [data-go="pick"]', 'pick'], ['[data-spray], [data-stage-btl]', 'spray']];
+  document.addEventListener('click', e => {
+    CLICKS.forEach(([sel, k]) => { if (e.target.closest(sel)) hit(k); });
+    const chip = e.target.closest('.chipgroup button');
+    if (chip && /^(Worked|Visited)$/.test(chip.closest('.chipgroup').querySelector('p')?.textContent.trim())) hit('stamp');
+  });
+  document.addEventListener('submit', e => {
+    if (e.target.matches('[data-compare]') && e.target.elements.dob.value) hit('compare');
+    if (e.target.matches('[data-initials]') && /[a-z]/i.test(e.target.elements.ini.value)) hit('initials');
+  });
+  document.addEventListener('pointerdown', e => { if (e.target.closest('.snap')) hit('throw'); });
+  render();
+})();
