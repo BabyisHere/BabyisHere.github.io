@@ -650,12 +650,12 @@ a.vstub:hover { text-decoration:underline; }
 /* Ledger: the five markets he works, each on its own live clock */
 .mkts-h, .mkts-f { font:500 .74rem/1.4 var(--mono); text-transform:uppercase; letter-spacing:.08em; opacity:.75; }
 .mkts ul { list-style:none; display:grid; grid-template-columns:repeat(auto-fill,minmax(136px,1fr)); gap:8px; margin:10px 0; padding:0; }
-.mkts a { display:grid; grid-template-columns:20px minmax(0,1fr) auto; align-items:center; gap:2px 8px; min-height:44px; padding:8px 12px; border:1.5px solid rgba(244,239,230,.35); border-radius:12px; color:var(--paper); text-decoration:none; transition:background .2s, border-color .2s; }
+.mkts a { display:grid; grid-template-columns:20px auto minmax(0,1fr); align-items:center; gap:2px 8px; min-height:44px; padding:8px 12px; border:1.5px solid rgba(244,239,230,.35); border-radius:12px; color:var(--paper); text-decoration:none; transition:background .2s, border-color .2s; }
 .mkts a:hover, .mkts a:focus-visible { background:rgba(244,239,230,.1); border-color:var(--yellow); }
 .mkts img { width:20px; height:15px; border-radius:2px; }
 .mkts b { font:700 .92rem var(--display); }
 .mk-t { font:700 .92rem var(--mono); font-variant-numeric:tabular-nums; color:var(--yellow); }
-.mkts em { grid-column:2 / -1; font:500 .68rem var(--mono); font-style:normal; text-transform:uppercase; letter-spacing:.06em; opacity:.7; }
+.mkts em { grid-column:3; font:500 .68rem var(--mono); font-style:normal; text-transform:uppercase; letter-spacing:.06em; opacity:.7; }
 
 /* Off the clock: a card with proof gets a jump to it */
 .bc-go { align-self:flex-start; margin-top:auto; min-height:44px; padding:8px 14px; border:2px solid var(--ink); border-radius:999px; background:var(--paper); color:var(--ink); font:700 .72rem var(--mono); text-transform:uppercase; letter-spacing:.06em; cursor:pointer; box-shadow:3px 3px 0 var(--ink); transition:transform .15s, box-shadow .15s; }
@@ -693,3 +693,11 @@ a.vstub:hover { text-decoration:underline; }
 /* tonight's perfume, by the visitor's clock */
 .tonight { display:grid; gap:10px; margin-top:10px; font:700 1rem/1.35 var(--display); }
 .tonight .bc-go { margin-top:0; justify-self:center; }
+
+/* market clocks: name on top, time and offset under it */
+.mkts b { grid-column:2 / -1; }
+.mk-t { grid-column:2 / -1; grid-row:2; }
+.mkts em { grid-column:1 / -1; grid-row:3; white-space:nowrap; }
+/* sound toggle: a ghost button like Spray, dimmer when off */
+.btn-sound { background:transparent; color:var(--paper); box-shadow:inset 0 0 0 1.5px rgba(244,239,230,.45); }
+.btn-sound[aria-pressed="false"] { opacity:.6; }
