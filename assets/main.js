@@ -7,7 +7,7 @@ const once = (trigger, start = 'top 85%') => ({ trigger, start, once: true });
 // Below-the-fold elements start hidden; ones already on screen animate at once. Starting visible and hiding at the
 // trigger made content blink when you scrolled to it.
 const later = t => gsap.utils.toArray(t).every(e => e.getBoundingClientRect().top > innerHeight);
-const flag = cc => `https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/flags/4x3/${cc}.svg`;
+const flag = cc => `assets/flags/${cc}.svg`; // self-hosted: the CDN made phone chips load slowly
 
 gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, DrawSVGPlugin, MotionPathPlugin, Draggable, InertiaPlugin, CustomEase, CustomWiggle, CustomBounce);
 ScrollTrigger.config({ ignoreMobileResize: true }); // the phone address bar hiding mustn't re-measure mid-scroll
@@ -150,7 +150,7 @@ async function passport() {
   const chips = $$('.chipgroup button');
   const live = $('[data-map-live]');
   const INFO = new Map(chips.map(b => [b.dataset.id, { cc: b.dataset.cc, name: b.textContent.trim(), tag: b.dataset.tag, btn: b }]));
-  chips.forEach(b => b.insertAdjacentHTML('afterbegin', `<img src="${flag(b.dataset.cc)}" alt="" width="22" height="16" loading="lazy">`));
+  chips.forEach(b => b.insertAdjacentHTML('afterbegin', `<img src="${flag(b.dataset.cc)}" alt="" width="22" height="16">`));
   try {
     const res = await fetch('assets/map.svg?v=5') /* bump v when the map is rebuilt, so browsers drop the cached copy */;
     if (!res.ok) throw new Error(res.status);

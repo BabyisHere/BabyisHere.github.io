@@ -205,7 +205,7 @@ console.assert(age(Date.UTC(2026, 9, 26, 19, 59)).years === 25 && age(Date.UTC(2
   render();
 })();
 
-/* ---------- nerf: fire a foam dart, it sticks to the nearest heading; tap it to pull it out ---------- */
+/* ---------- nerf: fire a foam dart, it sticks to a heading in view; tap it to pull it out ---------- */
 (() => {
   const btn = $('[data-dart]'); if (!btn) return;
   const darts = [];
@@ -213,18 +213,23 @@ console.assert(age(Date.UTC(2026, 9, 26, 19, 59)).years === 25 && age(Date.UTC(2
     darts.splice(darts.indexOf(d), 1);
     if (PLAY.anim) gsap.to(d, { y: -24, autoAlpha: 0, duration: .3, ease: 'power2.in', onComplete: () => d.remove() }); else d.remove();
   };
-  // a random point on the text of a heading in view (never the Nerf card's own title), so the darts spread out
+  // a random point on the visible text of a heading in view, so the darts spread out. Prefers other headings;
+  // on a phone the card carousel often shows only the Nerf card, so then the dart lands in its own title.
   const target = () => {
-    const b = btn.getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + b.height / 2, own = btn.closest('.bc'), hits = [];
+    const b = btn.getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + b.height / 2, own = btn.closest('.bc'), hits = [], mine = [];
     $$('h1, h2, h3').forEach(el => {
-      if (own?.contains(el)) return;
       const range = document.createRange(); range.selectNodeContents(el);
-      [...range.getClientRects()].filter(r => r.width > 30 && r.top > 60 && r.bottom < innerHeight - 20 && r.left >= 0 && r.right <= innerWidth
-        && Math.hypot(r.left + r.width / 2 - bx, r.top + r.height / 2 - by) > 90).forEach(r => hits.push({ el, r }));
+      [...range.getClientRects()].forEach(r => {
+        const l = Math.max(r.left, 8), rt = Math.min(r.right, innerWidth - 8); // the part actually on screen
+        if (rt - l < 60 || r.top < 60 || r.bottom > innerHeight - 20) return;
+        const hit = { el, l, rt, r };
+        if (own?.contains(el)) mine.push(hit);
+        else if (Math.hypot((l + rt) / 2 - bx, r.top + r.height / 2 - by) > 90) hits.push(hit);
+      });
     });
-    if (!hits.length) return null;
-    const { el, r } = hits[Math.floor(Math.random() * hits.length)];
-    return { el, x: r.left + 20 + Math.random() * Math.max(0, r.width - 40), y: r.top + r.height * (.3 + Math.random() * .3) };
+    const pool = hits.length ? hits : mine; if (!pool.length) return null;
+    const { el, l, rt, r } = pool[Math.floor(Math.random() * pool.length)];
+    return { el, x: l + 20 + Math.random() * Math.max(0, rt - l - 40), y: r.top + r.height * (.3 + Math.random() * .3) };
   };
   const stick = (d, el, x, y, angle) => {
     el.classList.add('dart-host');
